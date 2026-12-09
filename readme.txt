@@ -2,7 +2,7 @@
 Contributors: pristadigital
 Tags: design tokens, css variables, accessibility, woocommerce
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.58.5
 License: GPLv2 or later
