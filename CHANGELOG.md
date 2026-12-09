@@ -2,6 +2,11 @@
 
 All the changes to TokenForge, newest first.
 
+## 0.58.5
+
+- Bricks 2.5: saving a change to a TokenForge scale (text, headings or spacing) in the Style Manager no longer brings up a save conflict on all three TokenForge scales. Bricks 2.5 checks every saved item against the database and merges edits from two builder tabs itself, so TokenForge no longer marks its scales with a per-tab id there. On Bricks 2.4 nothing changes.
+- Bricks 2.5: the input helper works on Enter again. Bricks 2.5 opens its variable list as soon as you type a name, and the helper left Enter to that list, so space-m became calc(space - m). Now the helper only steps aside when you highlighted a variable in the list.
+
 ## 0.58.4
 
 - Dark mode: links and outline buttons in dark sections (`.bg--dark`, `.bg--ultra-dark`), which turn light in dark mode, now use the colour they have on a light surface instead of their dark-mode colour, so a light link no longer sits on a light section. Solid buttons keep their colours. A link colour you set for that section is left as it is. With dark mode on, a link colour set on a wrapper around a dark section (a `link-*` class, say) no longer reaches the links inside it; set it on the links or on the section instead.

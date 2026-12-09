@@ -4,7 +4,7 @@ Tags: design tokens, css variables, accessibility, woocommerce
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.58.4
+Stable tag: 0.58.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,15 +109,11 @@ The accessibility checker (axe-core, MPL 2.0) is bundled and runs in the builder
 
 Older versions are in changelog.txt.
 
+= 0.58.5 =
+* Bricks 2.5: saving a change to a TokenForge scale in the Style Manager no longer asks you to resolve a conflict that is not there.
+* Bricks 2.5: the input helper turns a variable name typed into a style field (space-m) into var(--space-m) when you press Enter, as it already did when you leave the field. Enter still picks a variable you highlighted in the builder's list.
+
 = 0.58.4 =
 * Dark mode: links and outline buttons in dark sections, which turn light in dark mode, now use their light-surface colour, so they no longer sit light on light.
 * Dark mode: the shop's current page number keeps readable text.
 * Contrast checker: measures those links as the page draws them.
-
-= 0.58.3 =
-* Dark mode: text set to a fixed colour (black from an imported setup, say) now switches to its light pair, so sections that turn dark stay readable.
-* Dark mode: elements you gave a fixed background in the builder (a white header, say) keep their light colours, so their text never turns light on light.
-* Dark mode: a fixed page, card or boxed-page background turns dark only when that makes its text more readable.
-* Shop: the New badge and the cart item counts keep readable text in dark mode.
-* With dark mode off nothing changes.
-* Faster pages: the block editor colour and size lists are built once and kept, not on every page view.

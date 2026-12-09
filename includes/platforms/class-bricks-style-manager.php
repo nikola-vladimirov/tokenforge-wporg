@@ -20,7 +20,9 @@
  * Two tabs can hold the same stamp: each builder load also marks our scales and
  * settings with its own tab id (tokenforgeTab, never stored), and a tab that saved
  * before is compared with what it saved last. So a second tab only changes what it
- * changed itself, and one tab can still set its own change back.
+ * changed itself, and one tab can still set its own change back. Bricks 2.5 and
+ * newer merge what different tabs changed themselves, so the tab id is only used
+ * before Bricks 2.5 (a save without one is compared by its stamp alone).
  *
  * Only runs when Bricks is the active theme and variables are synced.
  *
@@ -84,14 +86,17 @@ class Bricks_Style_Manager {
 	}
 
 	/**
-	 * The builder page: our scales and the settings get one id per load (the builder sends it back
-	 * on save), so on_saved() tells two tabs on the same stamp apart. push() drops it again.
+	 * The builder page before Bricks 2.5: our scales and the settings get one id per load (the builder
+	 * sends it back on save), so on_saved() tells two tabs on the same stamp apart. push() drops it again.
 	 *
 	 * @param mixed $value Categories or Style Manager settings, as stored.
 	 * @return mixed
 	 */
 	public static function tag_tab( $value ) {
 		static $tab = '';
+		if ( defined( 'BRICKS_VERSION' ) && version_compare( BRICKS_VERSION, '2.5-dev', '>=' ) ) {
+			return $value; // Bricks 2.5 checks each item against the stored copy, which has no id: it would show as a conflict.
+		}
 		if ( ! is_array( $value ) || ! function_exists( 'bricks_is_builder_main' ) || ! bricks_is_builder_main() || ! self::enabled() ) {
 			return $value;
 		}

@@ -2,6 +2,10 @@
 
 Every release, newest first. The readme lists only the latest versions.
 
+= 0.58.5 =
+* Bricks 2.5: saving a change to a TokenForge scale in the Style Manager no longer asks you to resolve a conflict that is not there.
+* Bricks 2.5: the input helper turns a variable name typed into a style field (space-m) into var(--space-m) when you press Enter, as it already did when you leave the field. Enter still picks a variable you highlighted in the builder's list.
+
 = 0.58.4 =
 * Dark mode: links and outline buttons in dark sections, which turn light in dark mode, now use their light-surface colour, so they no longer sit light on light.
 * Dark mode: the shop's current page number keeps readable text.

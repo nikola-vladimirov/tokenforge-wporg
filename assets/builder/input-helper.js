@@ -76,7 +76,7 @@
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( 'Enter' !== e.key || e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || ! isStyleInput( e.target ) ) { return; }
 		var ctl = e.target.closest( '[data-control]' );
-		if ( ctl && ctl.querySelector( '.variable-picker-button.open' ) ) { return; } // Enter picks from the builder's variable list.
+		if ( ctl && ctl.querySelector( '.variable-picker-item.hover' ) ) { return; } // Enter picks the highlighted item of the builder's variable list (the list is open while typing, Bricks 2.5).
 		apply( e.target );
 	}, true );
 	document.addEventListener( 'focusout', function ( e ) {
