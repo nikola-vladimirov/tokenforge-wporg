@@ -36,6 +36,10 @@
 	];
 	function R( group, msg, help ) { return { group: group, msg: msg, help: help }; }
 	var DUP_HELP = __( 'Keep this tag on one element only; set the others to div or section.', 'tokenforge' );
+	var ROLE_HELP = __( 'Check the role and aria- attributes set on the element and remove the ones it does not need.', 'tokenforge' );
+	var NAME_HELP = __( 'Give it an aria-label or visible text that says what it is.', 'tokenforge' );
+	var TABLE_HELP = __( 'Each header cell should describe cells in its own table. Check the table markup.', 'tokenforge' );
+	var LANG_HELP = __( 'Set the site language in WordPress under Settings > General.', 'tokenforge' );
 	var RULES = {
 		'page-has-heading-one': R( 'headings', __( 'The page has no main heading (h1).', 'tokenforge' ), __( 'Give the page one h1, usually its title.', 'tokenforge' ) ),
 		'tf-multiple-h1': R( 'headings', __( 'The page has more than one h1.', 'tokenforge' ), __( 'Keep one h1 for the page title and make the others h2.', 'tokenforge' ) ),
@@ -68,7 +72,80 @@
 		'duplicate-id-aria': R( 'keyboard', __( 'An id used by a label or description is not unique.', 'tokenforge' ), __( 'Give each element its own CSS id in its settings.', 'tokenforge' ) ),
 		tabindex: R( 'keyboard', __( 'An element has a tabindex above 0.', 'tokenforge' ), __( 'Remove it: a tabindex above 0 changes the Tab order for everyone.', 'tokenforge' ) ),
 		'target-size': R( 'targets', __( 'A click target is smaller than 24 by 24 px.', 'tokenforge' ), __( 'Give it more padding or size, or more space around it.', 'tokenforge' ) ),
-		'tf-unknown-attr': R( 'attributes', __( 'Unknown TokenForge attribute.', 'tokenforge' ), __( 'Check the spelling of the attribute name.', 'tokenforge' ) )
+		'tf-unknown-attr': R( 'attributes', __( 'Unknown TokenForge attribute.', 'tokenforge' ), __( 'Check the spelling of the attribute name.', 'tokenforge' ) ),
+		// Our other own checks.
+		'tf-alt-filename': R( 'images', __( 'The alt text is a file name or only a generic word.', 'tokenforge' ), __( 'Say what the image shows or what it is for. If it is only decoration, mark it decorative.', 'tokenforge' ) ),
+		'tf-placeholder-label': R( 'forms', __( 'A form field has a placeholder but no label.', 'tokenforge' ), __( 'The placeholder goes away as people type. Show the field labels in the form settings (best), or give the field a label hidden with the sr-only class.', 'tokenforge' ) ),
+		'tf-vague-link': R( 'other', __( 'A link text does not say where the link goes.', 'tokenforge' ), __( 'Say where it goes in the link text, or add the words in a span with the sr-only class, such as "about pricing" after "Read more".', 'tokenforge' ) ),
+		'tf-same-link-text': R( 'other', __( 'Links with the same text go to different places.', 'tokenforge' ), __( 'Make each link text say where it goes, for example with extra words in a span with the sr-only class.', 'tokenforge' ) ),
+		'tf-autoplay-media': R( 'other', __( 'A muted video plays by itself and has no controls.', 'tokenforge' ), __( 'Make sure visitors can pause it: show the player controls, turn off autoplay or add a pause button.', 'tokenforge' ) ),
+		// The other rules axe can report with AXE_OPTS, in plain words (tf-check-more.js proves none is left out).
+		'area-alt': R( 'images', __( 'An area of an image map has no alt text.', 'tokenforge' ), __( 'Give each area alt text that says where it goes, or use normal links instead of the image map.', 'tokenforge' ) ),
+		'image-redundant-alt': R( 'images', __( 'The alt text repeats the text next to the image.', 'tokenforge' ), __( 'Screen readers read it twice. Write alt text that adds something, or mark the image decorative.', 'tokenforge' ) ),
+		'object-alt': R( 'images', __( 'An embedded object has no text alternative.', 'tokenforge' ), __( 'Give it an aria-label that says what it shows.', 'tokenforge' ) ),
+		'svg-img-alt': R( 'images', __( 'An SVG shown as an image has no text alternative.', 'tokenforge' ), __( 'Give it an aria-label that describes it. If it is only decoration, remove its img role and add aria-hidden instead.', 'tokenforge' ) ),
+		'server-side-image-map': R( 'images', __( 'An image uses a server-side image map.', 'tokenforge' ), __( 'Keyboard users cannot use it: use separate links or buttons instead.', 'tokenforge' ) ),
+		'aria-command-name': R( 'names', __( 'A link, button or menu item has no name.', 'tokenforge' ), __( 'Add visible text or an aria-label that says what it does.', 'tokenforge' ) ),
+		'input-button-name': R( 'names', __( 'A form button has no text.', 'tokenforge' ), __( 'Set the button text, or add an aria-label that says what it does.', 'tokenforge' ) ),
+		'summary-name': R( 'names', __( 'A show and hide control has no text.', 'tokenforge' ), __( 'Add text that says what it opens.', 'tokenforge' ) ),
+		'aria-tab-name': R( 'names', __( 'A tab has no name.', 'tokenforge' ), NAME_HELP ),
+		'autocomplete-valid': R( 'forms', __( 'A form field has a wrong autocomplete value.', 'tokenforge' ), __( 'Use a value that matches what the field asks for, such as name, email or tel, or remove it.', 'tokenforge' ) ),
+		'form-field-multiple-labels': R( 'forms', __( 'A form field has more than one label.', 'tokenforge' ), __( 'Keep one label for each field; a screen reader may read only one.', 'tokenforge' ) ),
+		'label-title-only': R( 'forms', __( 'A form field has no visible label, only a tooltip or a hidden description.', 'tokenforge' ), __( 'Show the field labels in the form settings, or give the field a visible label.', 'tokenforge' ) ),
+		'aria-toggle-field-name': R( 'forms', __( 'A switch, checkbox or radio button has no name.', 'tokenforge' ), NAME_HELP ),
+		'link-in-text-block': R( 'contrast', __( 'A link inside text is marked only by its colour.', 'tokenforge' ), __( 'Underline links inside text, or mark them in another way besides colour.', 'tokenforge' ) ),
+		accesskeys: R( 'keyboard', __( 'Two elements have the same accesskey.', 'tokenforge' ), __( 'Give each one its own key, or remove the accesskey attributes.', 'tokenforge' ) ),
+		'aria-hidden-focus': R( 'keyboard', __( 'Something hidden from screen readers can still be reached with the keyboard.', 'tokenforge' ), __( 'Remove aria-hidden from it, or keep links, buttons and fields out of the hidden part.', 'tokenforge' ) ),
+		'frame-focusable-content': R( 'keyboard', __( 'The keyboard cannot get into a frame that has links or fields.', 'tokenforge' ), __( 'Remove the tabindex of -1 from the frame.', 'tokenforge' ) ),
+		'scrollable-region-focusable': R( 'keyboard', __( 'A scrolling area cannot be reached with the keyboard.', 'tokenforge' ), __( 'Add tabindex 0 to it, so keyboard users can scroll it.', 'tokenforge' ) ),
+		bypass: R( 'keyboard', __( 'There is no way to jump past the header and menu.', 'tokenforge' ), __( 'Add a skip link, headings or a main region.', 'tokenforge' ) ),
+		'skip-link': R( 'keyboard', __( 'A skip link leads nowhere.', 'tokenforge' ), __( 'Point it at something that exists, such as the id of the main content.', 'tokenforge' ) ),
+		'aria-allowed-attr': R( 'other', __( 'An element has an ARIA attribute that its role does not allow.', 'tokenforge' ), ROLE_HELP ),
+		'aria-allowed-role': R( 'other', __( 'An element has a role that does not fit it.', 'tokenforge' ), ROLE_HELP ),
+		'aria-braille-equivalent': R( 'other', __( 'An element has a braille label without a normal one.', 'tokenforge' ), __( 'Add the normal name too, or remove the aria-braille attribute.', 'tokenforge' ) ),
+		'aria-conditional-attr': R( 'other', __( 'An ARIA attribute is used in a way its role does not allow.', 'tokenforge' ), ROLE_HELP ),
+		'aria-deprecated-role': R( 'other', __( 'An element uses an outdated role.', 'tokenforge' ), __( 'Remove the role attribute or use a current role.', 'tokenforge' ) ),
+		'aria-dialog-name': R( 'other', __( 'A dialog or popup has no name.', 'tokenforge' ), __( 'Give it an aria-label that says what it is about.', 'tokenforge' ) ),
+		'aria-hidden-body': R( 'other', __( 'The whole page is hidden from screen readers.', 'tokenforge' ), __( 'Remove aria-hidden from the body.', 'tokenforge' ) ),
+		'aria-meter-name': R( 'other', __( 'A meter has no name.', 'tokenforge' ), NAME_HELP ),
+		'aria-progressbar-name': R( 'other', __( 'A progress bar has no name.', 'tokenforge' ), NAME_HELP ),
+		'aria-prohibited-attr': R( 'other', __( 'An element has an ARIA attribute that does not work on it.', 'tokenforge' ), __( 'Remove it. An aria-label works on links, buttons, fields, images and regions, not on plain text or a div.', 'tokenforge' ) ),
+		'aria-required-attr': R( 'other', __( 'A role is missing an attribute it needs.', 'tokenforge' ), __( 'Add the missing attribute, or remove the role.', 'tokenforge' ) ),
+		'aria-required-children': R( 'other', __( 'A role is missing the items it needs inside it.', 'tokenforge' ), __( 'Add the items, or remove the role.', 'tokenforge' ) ),
+		'aria-required-parent': R( 'other', __( 'A role is used outside the container it needs.', 'tokenforge' ), __( 'Move it into that container, or remove the role.', 'tokenforge' ) ),
+		'aria-roles': R( 'other', __( 'An element has a role that does not exist.', 'tokenforge' ), __( 'Fix the spelling of the role, or remove it.', 'tokenforge' ) ),
+		'aria-text': R( 'other', __( 'Text marked as one piece holds something clickable.', 'tokenforge' ), __( 'Move the link or button out of the element that has role="text".', 'tokenforge' ) ),
+		'aria-tooltip-name': R( 'other', __( 'A tooltip has no text.', 'tokenforge' ), NAME_HELP ),
+		'aria-treeitem-name': R( 'other', __( 'A tree item has no name.', 'tokenforge' ), NAME_HELP ),
+		'aria-valid-attr': R( 'other', __( 'An ARIA attribute name does not exist.', 'tokenforge' ), __( 'Fix the spelling of the attribute, or remove it.', 'tokenforge' ) ),
+		'aria-valid-attr-value': R( 'other', __( 'An ARIA attribute has a value that is not allowed.', 'tokenforge' ), __( 'Fix the value. An id it points to must exist on the page.', 'tokenforge' ) ),
+		'avoid-inline-spacing': R( 'other', __( 'Text spacing is forced with !important, so visitors cannot change it.', 'tokenforge' ), __( 'Remove !important from the line, letter or word spacing.', 'tokenforge' ) ),
+		blink: R( 'other', __( 'Text blinks.', 'tokenforge' ), __( 'Use a div instead of the blink tag.', 'tokenforge' ) ),
+		'definition-list': R( 'other', __( 'A description list holds something other than terms and descriptions.', 'tokenforge' ), __( 'Put only dt and dd tags, or div groups of them, inside the dl.', 'tokenforge' ) ),
+		dlitem: R( 'other', __( 'A term or description is outside a description list.', 'tokenforge' ), __( 'Put it inside a dl, or change its tag to div.', 'tokenforge' ) ),
+		'document-title': R( 'other', __( 'The page has no title.', 'tokenforge' ), __( 'Give the page a title in WordPress.', 'tokenforge' ) ),
+		'empty-table-header': R( 'other', __( 'A table header cell is empty.', 'tokenforge' ), __( 'Add header text, or make it a normal cell.', 'tokenforge' ) ),
+		'frame-tested': R( 'other', __( 'The content of an embedded frame was not checked.', 'tokenforge' ), __( 'Check it yourself.', 'tokenforge' ) ),
+		'frame-title': R( 'other', __( 'An embedded frame has no title.', 'tokenforge' ), __( 'Give it a title or an aria-label that says what it shows, such as the video or the map.', 'tokenforge' ) ),
+		'frame-title-unique': R( 'other', __( 'Two frames have the same title.', 'tokenforge' ), __( 'Give each frame its own title.', 'tokenforge' ) ),
+		'html-has-lang': R( 'other', __( 'The page language is not set.', 'tokenforge' ), LANG_HELP ),
+		'html-lang-valid': R( 'other', __( 'The page language code is not valid.', 'tokenforge' ), LANG_HELP ),
+		'html-xml-lang-mismatch': R( 'other', __( 'The page gives two different languages.', 'tokenforge' ), LANG_HELP ),
+		'label-content-name-mismatch': R( 'other', __( 'The name of a control does not contain its visible text.', 'tokenforge' ), __( 'People using voice control say what they see: start the aria-label with the visible words, or remove it.', 'tokenforge' ) ),
+		list: R( 'other', __( 'A list holds something other than list items.', 'tokenforge' ), __( 'Give each item inside the list the li tag, or change the list to a div.', 'tokenforge' ) ),
+		listitem: R( 'other', __( 'A list item is outside a list.', 'tokenforge' ), __( 'Put it inside a ul or ol list, or change its tag to div.', 'tokenforge' ) ),
+		marquee: R( 'other', __( 'Text scrolls by itself and cannot be stopped.', 'tokenforge' ), __( 'Use a div instead of the marquee tag.', 'tokenforge' ) ),
+		'meta-refresh': R( 'other', __( 'The page reloads or moves on by itself.', 'tokenforge' ), __( 'Remove the refresh tag from the page head.', 'tokenforge' ) ),
+		'meta-viewport': R( 'other', __( 'Visitors cannot zoom the page.', 'tokenforge' ), __( 'Allow zooming: remove user-scalable=no and maximum-scale from the viewport tag, usually set by the theme.', 'tokenforge' ) ),
+		'meta-viewport-large': R( 'other', __( 'Zooming is limited.', 'tokenforge' ), __( 'Let visitors zoom at least 5 times: remove maximum-scale from the viewport tag, usually set by the theme.', 'tokenforge' ) ),
+		'no-autoplay-audio': R( 'other', __( 'Sound plays by itself.', 'tokenforge' ), __( 'Turn off autoplay or mute it, or show controls so visitors can stop it.', 'tokenforge' ) ),
+		'presentation-role-conflict': R( 'other', __( 'Something marked as decoration can still be focused or has a name.', 'tokenforge' ), __( 'Remove the presentation role, or remove its tabindex and aria attributes.', 'tokenforge' ) ),
+		'scope-attr-valid': R( 'other', __( 'A table cell has a scope that does not work.', 'tokenforge' ), __( 'Use scope only on header cells, with the value row or col.', 'tokenforge' ) ),
+		'table-duplicate-name': R( 'other', __( 'A table has the same caption and summary.', 'tokenforge' ), __( 'Remove the summary, or make it say something else.', 'tokenforge' ) ),
+		'td-headers-attr': R( 'other', __( 'A table cell points to a header outside its table.', 'tokenforge' ), TABLE_HELP ),
+		'th-has-data-cells': R( 'other', __( 'A table header has no cells to describe.', 'tokenforge' ), TABLE_HELP ),
+		'valid-lang': R( 'other', __( 'Part of the page has a language code that is not valid.', 'tokenforge' ), __( 'Use a real code, such as en or bg, in its lang attribute.', 'tokenforge' ) ),
+		'video-caption': R( 'other', __( 'A video may have no captions.', 'tokenforge' ), __( 'Check that it has captions for the words and important sounds, and add them if not.', 'tokenforge' ) )
 	};
 	var REPORT_ONLY = __( 'Report only: TokenForge does not change this for you.', 'tokenforge' );
 	var INNER_HELP = __( 'This link or button is made by the menu or similar element around it, so a label on that whole element would not name it. Name it where it is made: in that element\'s own settings (for a menu, the menu item label in Appearance > Menus).', 'tokenforge' );
@@ -179,7 +256,7 @@
 		var img = settingsOf( el ).image, id = img && parseInt( img.id, 10 );
 		it.data.imageId = id > 0 ? id : null;
 		it.data.libraryAlt = null;
-		if ( id > 0 ) { ctx.ask.images.push( { it: it, id: id } ); }
+		if ( id > 0 && 'image-redundant-alt' !== it.rule ) { ctx.ask.images.push( { it: it, id: id } ); } // there the library text is the one that repeats
 		offer( it, { id: 'altText', label: __( 'Write alt text', 'tokenforge' ), kind: 'setAlt', input: 'text', change: { key: 'settings.altText', value: null } } );
 		var n = ctx.priv[ it.id ].n;
 		if ( linkOnly( el, n ) ) { it.data.linked = true; it.help = LINKED_HELP; return; } // decorative would leave the link with no name
@@ -209,6 +286,8 @@
 		if ( inner && ! key ) { it.help = INNER_HELP; }
 		if ( key ) { offer( it, { id: 'ariaLabel', label: __( 'Add an aria-label', 'tokenforge' ), kind: 'setAriaLabel', input: 'text', change: { key: key, value: null } } ); }
 	}
+	// ariaFix for things other than links and buttons: the rule's own advice stays (INNER_HELP speaks of links and buttons).
+	function labelFix( ctx, it ) { var help = it.help; ariaFix( ctx, it ); it.help = help; }
 	function tagFix( ctx, it ) {
 		var p = ctx.priv[ it.id ];
 		if ( p.el && LAYOUT.indexOf( p.el.name ) > -1 && p.n && p.n === host( p.n ) ) {
@@ -281,7 +360,10 @@
 			( res[ kind[ 0 ] ] || [] ).forEach( function ( rule ) {
 				( rule.nodes || [] ).forEach( function ( nd ) {
 					var n = nodeOf( nd, ctx.doc );
-					if ( skipped( n ) || ( ( 'link-name' === rule.id || 'button-name' === rule.id ) && labelled( ctx, n ) ) ) { return; }
+					// axe reads only the muted attribute; the builder mutes its background videos by script.
+					if ( n && n.muted && /^(no-autoplay-audio|video-caption)$/.test( rule.id ) ) { return; }
+					if ( skipped( n ) ||( /^(link-name|button-name|aria-command-name)$/.test( rule.id ) && labelled( ctx, n ) ) || ( 'image-redundant-alt' === rule.id && decorative( ctx, n ) ) ) { return; }
+					( ctx.flagged[ rule.id ] = ctx.flagged[ rule.id ] || [] ).push( n ); // our own checks skip what axe already reports
 					var data = ( ( nd.any || [] ).concat( nd.all || [], nd.none || [] )[ 0 ] || {} ).data || null;
 					var it = add( ctx, 'axe', rule.id, kind[ 1 ], n, { impact: nd.impact || rule.impact, tags: rule.tags, helpUrl: rule.helpUrl, msg: rule.help, help: rule.description, selector: ( nd.target || [] ).join( ' ' ) || null } );
 					if ( it && ON[ rule.id ] ) { ON[ rule.id ]( ctx, it, n, data ); }
@@ -309,6 +391,14 @@
 		'landmark-no-duplicate-banner': tagFix, 'landmark-no-duplicate-contentinfo': tagFix, 'landmark-no-duplicate-main': tagFix,
 		'landmark-banner-is-top-level': tagFix, 'landmark-main-is-top-level': tagFix, 'landmark-contentinfo-is-top-level': tagFix,
 		tabindex: tabFix,
+		'image-redundant-alt': altFixes,
+		'aria-command-name': ariaFix, 'input-button-name': ariaFix, 'summary-name': ariaFix,
+		'aria-dialog-name': labelFix, 'aria-meter-name': labelFix, 'aria-progressbar-name': labelFix, 'aria-tab-name': labelFix, 'aria-toggle-field-name': labelFix,
+		'aria-tooltip-name': labelFix, 'aria-treeitem-name': labelFix, 'frame-title': labelFix, 'object-alt': labelFix, 'svg-img-alt': labelFix,
+		listitem: tagFix, dlitem: tagFix, blink: tagFix, marquee: tagFix,
+		'aria-allowed-role': roleFix,
+		// An image with empty alt stays decorative without the role: removing the role would not clear the finding.
+		'presentation-role-conflict': function ( ctx, it, n ) { if ( ! n || 'IMG' !== n.tagName || '' !== n.getAttribute( 'alt' ) ) { roleFix( ctx, it ); } },
 		'color-contrast': function ( ctx, it, n, d ) {
 			d = d || {};
 			var c = settingsOf( ctx.priv[ it.id ].el )._typography, col = c && c.color, set = col ? ( col.raw || col.hex || col.rgb || null ) : null;
@@ -327,6 +417,128 @@
 		}
 		return false;
 	}
+	// Marked decorative: the front end gives the image alt="", so nobody hears its alt text.
+	function decorative( ctx, n ) {
+		var h = host( n ), hit = h && ctx.map[ eid( h ) ];
+		return !! ( n && n.closest( '[data-tf-decorative]' ) ) || !! ( hit && markedAbove( ctx, hit.el ) );
+	}
+	function flagged( ctx, rule, n ) { return ( ctx.flagged[ rule ] || [] ).indexOf( n ) > -1; }
+
+	// Alt text that is a file name or one generic word says nothing about the picture.
+	var GENERIC = [ 'image', 'img', 'photo', 'photograph', 'picture', 'graphic', 'logo', 'icon' ];
+	function weakAlt( s ) {
+		var t = String( s || '' ).trim();
+		return /\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?|heic)$/i.test( t ) || // a file name
+			/^(img|dsc|dscf|dscn|pxl|mvimg|gopr)[-_ ]?\d{3,}|^screen ?shot[-_ ]?(\d{4}-\d\d|\d{8})/i.test( t ) || // a camera or screen shot name
+			/^(image|photo|picture)[-_ ]?\d+$/i.test( t ) || /^\S+-\d{2,4}x\d{2,4}$/.test( t ) || // numbered, or an image size suffix
+			GENERIC.indexOf( plain( t ) ) > -1;
+	}
+
+	// ---- link and field names ----
+	// Lower case, single spaces, no punctuation or symbols at the ends ("Read more..." is "read more").
+	function plain( s ) { return String( s || '' ).toLowerCase().replace( /\s+/g, ' ' ).replace( /^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, '' ); }
+	// Link texts that say nothing on their own: the English ones always, plus the ones of the site language.
+	var VAGUE = [ 'read more', 'click here', 'here', 'more', 'learn more', 'details', 'link' ].concat(
+		/* translators: comma separated link texts that say nothing about where the link goes, in your language. */
+		__( 'read more, click here, here, more, learn more, details, link', 'tokenforge' ).split( ',' )
+	).map( plain );
+	function refText( ctx, n ) {
+		return ( n.getAttribute( 'aria-labelledby' ) || '' ).split( /\s+/ ).map( function ( id ) { var x = id ? ctx.doc.getElementById( id ) : null; return x ? x.textContent : ''; } ).join( ' ' ).trim();
+	}
+	// What a screen reader takes from inside an element: text, image alt, labels and svg titles, without hidden parts and field values.
+	function content( n ) {
+		return [].map.call( n.childNodes || [], function ( c ) {
+			if ( 3 === c.nodeType ) { return c.nodeValue; }
+			if ( 1 !== c.nodeType || /^(script|style|select|textarea)$/i.test( c.tagName ) || c.hasAttribute( 'hidden' ) || 'true' === c.getAttribute( 'aria-hidden' ) ) { return ''; }
+			return ( c.getAttribute( 'aria-label' ) || '' ).trim() || ( 'IMG' === c.tagName ? c.getAttribute( 'alt' ) || '' : content( c ) );
+		} ).join( '' );
+	}
+	// The builder's link setting behind this <a>: the element's own link, on its root or on the one <a> it holds.
+	function linkOf( ctx, a ) {
+		var h = host( a ), hit = h && ctx.map[ eid( h ) ], l = hit && settingsOf( hit.el ).link;
+		return l && 'object' === typeof l && ( a === h || 1 === qsa( h, 'a' ).length ) ? l : null;
+	}
+	// The canvas does not draw the link setting's aria-label and title; the front end does.
+	function linkName( ctx, a, l ) {
+		return refText( ctx, a ) || ( a.getAttribute( 'aria-label' ) || '' ).trim() || String( ( l && l.ariaLabel ) || '' ).trim() || content( a ).trim() || a.getAttribute( 'title' ) || String( ( l && l.title ) || '' );
+	}
+	// One spelling per address: absolute, no trailing slash, and an anchor on this page as "#part".
+	function address( ctx, href ) {
+		var a = ctx.doc.createElement( 'a' ), here = ctx.w.location;
+		a.href = href;
+		if ( here && a.hash && a.origin === here.origin && a.pathname === here.pathname ) { return a.hash; }
+		return String( a.href || href ).replace( /\/(?=$|[?#])/, '' );
+	}
+	// Where a link goes, as "kind:value": only values of one kind are compared (a post id says nothing about a URL).
+	function destination( ctx, a, l ) {
+		var href = ( a.getAttribute( 'href' ) || '' ).trim();
+		if ( href && '#' !== href && 0 !== href.toLowerCase().indexOf( 'javascript:' ) ) { return 'url:' + address( ctx, href ); }
+		if ( ! l ) { return ''; }
+		if ( 'internal' === l.type && l.postId ) { return 'post:' + l.postId + ( l.urlParams || '' ); }
+		if ( 'taxonomy' === l.type && l.term ) { return 'term:' + l.term; }
+		if ( 'media' === l.type && l.mediaData && l.mediaData.id ) { return 'media:' + l.mediaData.id; }
+		return 'external' === l.type && l.url && l.url.indexOf( '{' ) < 0 ? 'url:' + address( ctx, l.url ) : ''; // dynamic data and lightboxes: not known here
+	}
+	// A vague link name is reported now (WCAG 2.4.4: only the context could give the meaning); the others are grouped by name.
+	function linkText( ctx, a, groups ) {
+		var l = linkOf( ctx, a );
+		if ( ! l && ! a.hasAttribute( 'href' ) ) { return; }
+		var name = linkName( ctx, a, l ).replace( /\s+/g, ' ' ).trim(), key = plain( name );
+		if ( ! key ) { return; } // no name at all: the link-name rule
+		if ( VAGUE.indexOf( key ) < 0 ) { ( groups[ key ] = groups[ key ] || [] ).push( { a: a, name: name, link: l } ); return; }
+		var title = plain( a.getAttribute( 'title' ) || ( l && l.title ) ); // a title that says more counts
+		if ( ( title && VAGUE.indexOf( title ) < 0 ) || ! shown( a ) ) { return; }
+		/* translators: %s: the text of the link. */
+		var it = add( ctx, 'tokenforge', 'tf-vague-link', 'review', a, { severity: 'warning', tags: [ 'wcag2a', 'wcag244' ], key: key, message: fmt( __( 'The link text "%s" does not say where the link goes.', 'tokenforge' ), name.slice( 0, 80 ) ) } );
+		if ( it ) { it.data = { name: name }; }
+	}
+	// One item per name that leads to more than one address, on the first of those links.
+	function sameLinkText( ctx, groups ) {
+		Object.keys( groups ).forEach( function ( key, i ) {
+			if ( groups[ key ].length < 2 ) { return; }
+			var list = groups[ key ].filter( function ( x ) { return shown( x.a ); } ), seen = {}, differ = false;
+			list.forEach( function ( x ) {
+				var to = destination( ctx, x.a, x.link ), kind = to.slice( 0, to.indexOf( ':' ) );
+				if ( to ) { differ = differ || ( !! seen[ kind ] && seen[ kind ] !== to ); seen[ kind ] = to; }
+			} );
+			if ( ! differ ) { return; }
+			/* translators: %s: the text of the links. */
+			var it = add( ctx, 'tokenforge', 'tf-same-link-text', 'review', list[ 0 ].a, { severity: 'notice', tags: [ 'wcag2a', 'wcag244' ], key: 'n' + i, message: fmt( __( 'Links named "%s" go to different places.', 'tokenforge' ), list[ 0 ].name.slice( 0, 80 ) ) } );
+			if ( it ) { it.data = { name: list[ 0 ].name }; }
+		} );
+	}
+	// A field whose only name is its placeholder (WCAG 3.3.2); axe accepts a placeholder as a name.
+	function placeholders( ctx ) {
+		var labels = Object.create( null );
+		qsa( ctx.doc, 'label[for]' ).forEach( function ( l ) { if ( content( l ).trim() ) { labels[ l.getAttribute( 'for' ) ] = true; } } );
+		qsa( ctx.doc, 'input[placeholder], textarea[placeholder]' ).forEach( function ( f ) {
+			if ( skipped( f ) || ! f.getAttribute( 'placeholder' ).trim() || /^(hidden|submit|button|reset|image|checkbox|radio|file|range|color)$/i.test( f.getAttribute( 'type' ) || '' ) ) { return; }
+			var wrap = f.closest( 'label' );
+			if ( ( f.id && labels[ f.id ] ) || ( wrap && content( wrap ).trim() ) || refText( ctx, f ) || ( f.getAttribute( 'aria-label' ) || '' ).trim() || ( f.getAttribute( 'title' ) || '' ).trim() ) { return; }
+			if ( flagged( ctx, 'label', f ) || flagged( ctx, 'label-title-only', f ) || ! shown( f ) ) { return; }
+			add( ctx, 'tokenforge', 'tf-placeholder-label', 'fail', f, { severity: 'warning', tags: [ 'wcag2a', 'wcag332' ] } );
+		} );
+	}
+	// Video or audio that starts by itself with no way to stop it: sound (WCAG 1.4.2), or moving picture over 5 s or looping (2.2.2).
+	function autoplay( ctx ) {
+		qsa( ctx.doc, 'video, audio' ).forEach( function ( m ) {
+			if ( skipped( m ) || ! m.hasAttribute( 'autoplay' ) || flagged( ctx, 'no-autoplay-audio', m ) ) { return; }
+			var wrap = m.closest( '.plyr' ); // the builder's custom player takes the controls attribute away
+			if ( m.hasAttribute( 'controls' ) || /["']play["']/.test( m.getAttribute( 'data-plyr-config' ) || '' ) || ( wrap && wrap.querySelector( '.plyr__controls' ) ) ) { return; }
+			var loop = m.hasAttribute( 'loop' ), secs = m.duration, sound = ! ( m.muted || m.hasAttribute( 'muted' ) );
+			// Not shown() here: aria-hidden hides nothing from the eye, so a decorative background video still counts. Only no box at all does not.
+			var drawn = ! m.getClientRects || m.getClientRects().length > 0;
+			// An unknown length (not loaded yet) is for a person to judge. Silent audio and a video that is not drawn bother nobody.
+			if ( sound ? ! loop && secs <= 3 : 'VIDEO' !== m.tagName || ( ! loop && secs <= 5 ) || ! drawn ) { return; }
+			var it = add( ctx, 'tokenforge', 'tf-autoplay-media', sound && ( loop || secs > 3 ) ? 'fail' : 'review', m, { severity: 'warning', tags: [ 'wcag2a', sound ? 'wcag142' : 'wcag222' ] } );
+			if ( ! it ) { return; }
+			it.data = { sound: sound };
+			if ( sound ) {
+				it.message = __( 'Sound plays by itself and there are no controls to stop it.', 'tokenforge' );
+				it.help = __( 'Turn off autoplay or mute it, or show the player controls so visitors can stop it.', 'tokenforge' );
+			}
+		} );
+	}
 	function ours( ctx ) {
 		var doc = ctx.doc;
 		var h1 = outlineOf( ctx ).filter( function ( h ) { return 1 === h.level; } );
@@ -342,6 +554,11 @@
 				it = add( ctx, 'tokenforge', 'tf-image-role-hidden', 'fail', img, { severity: 'warning', tags: [ 'wcag2a', 'wcag111' ] } );
 				if ( it ) { roleFix( ctx, it ); }
 			}
+			var alt = ( img.getAttribute( 'alt' ) || '' ).trim();
+			if ( alt && weakAlt( alt ) && ! hides( img.getAttribute( 'role' ) ) && ! decorative( ctx, img ) && ! flagged( ctx, 'image-redundant-alt', img ) && shown( img ) ) {
+				var bad = add( ctx, 'tokenforge', 'tf-alt-filename', 'review', img, { severity: 'warning', tags: [ 'wcag2a', 'wcag111' ] } );
+				if ( bad ) { bad.data = { alt: alt }; altFixes( ctx, bad ); }
+			}
 			if ( ! hit || 'image' !== hit.el.name || '' !== img.getAttribute( 'alt' ) || settingsOf( hit.el ).altText ) { return; }
 			var deco = [ img, h ].some( function ( n ) { return hides( n.getAttribute( 'role' ) ) || 'true' === n.getAttribute( 'aria-hidden' ) || n.hasAttribute( 'data-tf-decorative' ); } );
 			if ( deco || img.closest( '[data-tf-decorative], [aria-hidden="true"]' ) || markedAbove( ctx, hit.el ) ) { return; }
@@ -349,8 +566,10 @@
 			it = add( ctx, 'tokenforge', 'tf-image-alt-empty', 'review', img, { severity: 'warning', tags: [ 'wcag2a', 'wcag111' ] } );
 			if ( it ) { altFixes( ctx, it ); }
 		} );
+		var links = Object.create( null );
 		qsa( doc, 'a' ).forEach( function ( a ) {
 			if ( skipped( a ) ) { return; }
+			linkText( ctx, a, links );
 			var rule = a.querySelector( 'a, button, input, select, textarea' ) ? 'tf-nested-link' : ( a.querySelector( 'h1, h2, h3, h4, h5, h6' ) && a.querySelector( 'img, picture, video, p' ) ? 'tf-card-link' : '' );
 			if ( rule ) {
 				// A card in one link is valid HTML (verbose, not a failure); a control inside a link is WCAG 4.1.2 (A).
@@ -358,6 +577,9 @@
 				if ( it ) { it.data = { className: CARD_CLASS }; }
 			}
 		} );
+		sameLinkText( ctx, links );
+		placeholders( ctx );
+		autoplay( ctx );
 		var names = {};
 		qsa( doc, '*' ).forEach( function ( n ) {
 			if ( skipped( n ) ) { return; }
@@ -384,7 +606,7 @@
 			ask.images.forEach( function ( x ) {
 				var alt = a.alts && a.alts[ x.id ];
 				x.it.data.libraryAlt = alt || null;
-				if ( alt ) {
+				if ( alt && ! ( 'tf-alt-filename' === x.it.rule && weakAlt( alt ) ) ) {
 					offer( x.it, { id: 'altLibrary', label: __( 'Use the media library alt text', 'tokenforge' ), kind: 'setAlt', change: { key: 'settings.altText', value: alt } } );
 					x.it.fixes.unshift( x.it.fixes.pop() );
 					// Without its own alt text the image shows the library alt, which the role must not hide.
@@ -457,7 +679,7 @@
 		var t0 = Date.now(), st = u( g.$_state ), doc = w.document, de = doc.documentElement;
 		var ctx = {
 			g: g, st: st, w: w, doc: doc, opts: opts, map: index( st ), part: edited( st ), items: [], seen: {}, page: {}, priv: {}, order: {}, warnings: [],
-			ask: { images: [], contrast: [], attrs: {} },
+			ask: { images: [], contrast: [], attrs: {} }, flagged: {},
 			dark: /dark/.test( ( de.getAttribute( 'data-scheme' ) || '' ) + ( de.getAttribute( 'data-brx-theme' ) || '' ) )
 		};
 		qsa( doc, '[data-id], [id^="brxe-"]' ).forEach( function ( n, i ) { var id = eid( n ); if ( ! ( id in ctx.order ) ) { ctx.order[ id ] = i; } } );

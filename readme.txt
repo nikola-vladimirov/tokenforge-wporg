@@ -4,7 +4,7 @@ Tags: design tokens, css variables, accessibility, woocommerce
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.58.5
+Stable tag: 0.58.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,11 +109,11 @@ The accessibility checker (axe-core, MPL 2.0) is bundled and runs in the builder
 
 Older versions are in changelog.txt.
 
+= 0.58.6 =
+* Accessibility check: every problem it reports is explained in plain words, with how to fix it.
+* Accessibility check: new checks for unclear link text, the same link text going to different places, form fields with only a placeholder, file names used as alt text, and video or sound that plays by itself without controls.
+* New recipes: a corner ribbon for cards (?corner-ribbon) and a font from your own site (?font-face).
+
 = 0.58.5 =
 * Bricks 2.5: saving a change to a TokenForge scale in the Style Manager no longer asks you to resolve a conflict that is not there.
 * Bricks 2.5: the input helper turns a variable name typed into a style field (space-m) into var(--space-m) when you press Enter, as it already did when you leave the field. Enter still picks a variable you highlighted in the builder's list.
-
-= 0.58.4 =
-* Dark mode: links and outline buttons in dark sections, which turn light in dark mode, now use their light-surface colour, so they no longer sit light on light.
-* Dark mode: the shop's current page number keeps readable text.
-* Contrast checker: measures those links as the page draws them.
