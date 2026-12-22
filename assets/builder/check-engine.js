@@ -360,7 +360,9 @@
 			( res[ kind[ 0 ] ] || [] ).forEach( function ( rule ) {
 				( rule.nodes || [] ).forEach( function ( nd ) {
 					var n = nodeOf( nd, ctx.doc );
-					if ( skipped( n ) || ( /^(link-name|button-name|aria-command-name)$/.test( rule.id ) && labelled( ctx, n ) ) || ( 'image-redundant-alt' === rule.id && decorative( ctx, n ) ) ) { return; }
+					// axe reads only the muted attribute; the builder mutes its background videos by script.
+					if ( n && n.muted && /^(no-autoplay-audio|video-caption)$/.test( rule.id ) ) { return; }
+					if ( skipped( n ) ||( /^(link-name|button-name|aria-command-name)$/.test( rule.id ) && labelled( ctx, n ) ) || ( 'image-redundant-alt' === rule.id && decorative( ctx, n ) ) ) { return; }
 					( ctx.flagged[ rule.id ] = ctx.flagged[ rule.id ] || [] ).push( n ); // our own checks skip what axe already reports
 					var data = ( ( nd.any || [] ).concat( nd.all || [], nd.none || [] )[ 0 ] || {} ).data || null;
 					var it = add( ctx, 'axe', rule.id, kind[ 1 ], n, { impact: nd.impact || rule.impact, tags: rule.tags, helpUrl: rule.helpUrl, msg: rule.help, help: rule.description, selector: ( nd.target || [] ).join( ' ' ) || null } );
