@@ -2,6 +2,11 @@
 
 Every release, newest first. The readme lists only the latest versions.
 
+= 0.58.6 =
+* Accessibility check: every problem it reports is explained in plain words, with how to fix it.
+* Accessibility check: new checks for unclear link text, the same link text going to different places, form fields with only a placeholder, file names used as alt text, and video or sound that plays by itself without controls.
+* New recipes: a corner ribbon for cards (?corner-ribbon) and a font from your own site (?font-face).
+
 = 0.58.5 =
 * Bricks 2.5: saving a change to a TokenForge scale in the Style Manager no longer asks you to resolve a conflict that is not there.
 * Bricks 2.5: the input helper turns a variable name typed into a style field (space-m) into var(--space-m) when you press Enter, as it already did when you leave the field. Enter still picks a variable you highlighted in the builder's list.

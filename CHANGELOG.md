@@ -2,7 +2,7 @@
 
 All the changes to TokenForge, newest first.
 
-## Unreleased
+## 0.58.6
 
 - Accessibility check: every problem it can report is now explained in plain words with how to fix it, and more of them offer a fix.
 - Accessibility check: new checks for link text that does not say where the link goes, the same link text going to different places, form fields that only have a placeholder, alt text that is a file name, and video or sound that plays by itself without controls.
