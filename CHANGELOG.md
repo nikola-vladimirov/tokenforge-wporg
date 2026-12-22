@@ -2,6 +2,12 @@
 
 All the changes to TokenForge, newest first.
 
+## Unreleased
+
+- Accessibility check: every problem it can report is now explained in plain words with how to fix it, and more of them offer a fix.
+- Accessibility check: new checks for link text that does not say where the link goes, the same link text going to different places, form fields that only have a placeholder, alt text that is a file name, and video or sound that plays by itself without controls.
+- New recipes: `?corner-ribbon` (a ribbon across a card's corner) and `?font-face` (a font from your own site).
+
 ## 0.58.5
 
 - Bricks 2.5: saving a change to a TokenForge scale (text, headings or spacing) in the Style Manager no longer brings up a save conflict on all three TokenForge scales. Bricks 2.5 checks every saved item against the database and merges edits from two builder tabs itself, so TokenForge no longer marks its scales with a per-tab id there. On Bricks 2.4 nothing changes.
